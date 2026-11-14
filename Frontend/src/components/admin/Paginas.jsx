@@ -44,11 +44,14 @@ const PARTES = [
   { prefijo: 'sede-', documento: 'sedes' },
 ];
 
+// null si el id no es una página fija (un look, un artículo del blog, una
+// colección…): esos editores traen lo publicado y el guardado de fuera.
 export function ubicacionPagina(id) {
+  if (!id) return null;
   if (DOCUMENTO_DE_PAGINA[id]) return { documento: DOCUMENTO_DE_PAGINA[id], parte: null };
   const parte = PARTES.find(({ prefijo }) => id.startsWith(prefijo));
   if (parte) return { documento: parte.documento, parte: id.slice(parte.prefijo.length) };
-  throw new Error(`Página desconocida en el panel: ${id}`);
+  return null;
 }
 
 // Se mantiene el nombre del proveedor (lo monta app/admin/layout.js), pero
@@ -57,18 +60,23 @@ function PaginasProvider({ children }) {
   return children;
 }
 
-// Lo publicado de una página y cómo publicar cambios.
+// Lo publicado de una página y cómo publicar cambios. Con un id que no es
+// una página fija devuelve { publicado: undefined, guardar: null }: el hook
+// se llama siempre (reglas de React) aunque el editor no lo use.
 function usePagina(id) {
   const { documentos, publicar } = useContenidoAdmin();
-  const { documento, parte } = ubicacionPagina(id);
-  const publicado = parte ? documentos[documento]?.[parte] : documentos[documento];
+  const ubicacion = ubicacionPagina(id);
+  const documento = ubicacion?.documento ?? null;
+  const parte = ubicacion?.parte ?? null;
+  let publicado;
+  if (documento) publicado = parte ? documentos[documento]?.[parte] : documentos[documento];
   const guardar = useCallback(
     (datos) => publicar(documento, parte
       ? (actual) => ({ ...actual, [parte]: structuredClone(datos) })
       : structuredClone(datos)),
     [documento, parte, publicar],
   );
-  return { publicado, guardar };
+  return { publicado, guardar: documento ? guardar : null };
 }
 
 export { PaginasProvider, usePagina };

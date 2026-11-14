@@ -117,9 +117,12 @@ function EditorPagina({
   // Colecciones de Colección Novias / Fiesta).
   encabezado,
 }) {
-  const pagina = usePagina(id);
+  // Los editores con datos propios (looks, colecciones, blog…) usan un id
+  // que no es una página fija: no se busca en la base de datos.
+  const pagina = usePagina(guardarFuera ? null : id);
   const publicado = publicadoFuera ?? pagina.publicado;
   const guardar = guardarFuera ?? pagina.guardar;
+  if (!guardar) throw new Error(`Página desconocida en el panel: ${id}`);
   const { mostrarToast } = useToast();
   const [borrador, setBorrador] = useState(() => structuredClone(publicado));
   const [idioma, setIdioma] = useState('es');
