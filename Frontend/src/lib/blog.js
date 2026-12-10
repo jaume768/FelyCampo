@@ -12,6 +12,10 @@ import { validarCampos } from './camposPagina';
 
 export const EDITOR_BLOG = '/admin/blog';
 
+// Autora de todos los artículos (bajo el título y en los datos
+// estructurados), a petición.
+export const AUTORA_BLOG = 'Fely Campo';
+
 // Claves de la vista previa (lib/previa.js): ?previa=blog-<slug> en la
 // página del artículo y ?previa=podcast-<slug> en el listado.
 export const idPreviaArticulo = (slug) => `blog-${slug}`;

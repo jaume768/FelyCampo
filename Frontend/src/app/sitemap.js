@@ -71,7 +71,7 @@ export default async function sitemap() {
     ...coleccionesVisiblesRunway().map((c) => [`/runways-${c.slug}`, 0.6, undefined, fotos([c.portada, ...(c.looks || []).map((l) => l.src)])]),
     // Episodios de podcast: sin ficha propia (enlazan a YouTube).
     // Artículos del blog publicados (los ocultos no), con su fecha.
-    ...articulosVisibles().map((articulo) => [`/blog/${articulo.slug}`, 0.6, articulo.fecha, fotos([articulo.imagenCubierta])]),
+    ...articulosVisibles().map((articulo) => [`/blog/${articulo.slug}`, 0.6, articulo.actualizado || articulo.fecha, fotos([articulo.imagenCubierta])]),
   ];
 
   // Sin duplicados (dos productos con el mismo nombre darían la misma URL).

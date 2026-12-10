@@ -17,6 +17,7 @@
 
 import { SITE_URL, NOMBRE_MARCA, urlAbsoluta } from '@/lib/seo';
 import { redesConEnlace } from '@/lib/contacto';
+import { AUTORA_BLOG } from '@/lib/blog';
 
 const ID_ORGANIZACION = `${SITE_URL}/#organizacion`;
 const ID_SITIO = `${SITE_URL}/#sitio`;
@@ -91,11 +92,16 @@ export function producto({ nombre, descripcion, imagenes = [], sku, url }) {
 // BlogPosting: un artículo del blog (/blog/<slug>), con los mismos datos
 // que se ven en su página (título, resumen, portada y fecha). Sin autor
 // personal (a petición, el blog no lo muestra): firma la marca.
+// Autora: siempre Fely Campo (persona, enlazada a /sobre-fely, ver
+// AUTORA_BLOG en lib/blog.js); la editora, la marca.
 export function articuloBlog({
-  titulo, resumen, imagen, fecha, url, locale,
+  titulo, resumen, imagen, fecha, actualizado, url, locale,
 }) {
   const marca = {
     '@type': 'Organization', '@id': ID_ORGANIZACION, name: NOMBRE_MARCA, url: SITE_URL, logo: absoluta(LOGO),
+  };
+  const autora = {
+    '@type': 'Person', name: AUTORA_BLOG, url: absoluta(`/${locale}/sobre-fely`), worksFor: { '@id': ID_ORGANIZACION },
   };
   return {
     '@context': 'https://schema.org',
@@ -104,10 +110,11 @@ export function articuloBlog({
     description: resumen || undefined,
     image: imagen ? [absoluta(imagen)] : undefined,
     datePublished: fecha || undefined,
+    dateModified: actualizado || fecha || undefined,
     inLanguage: locale === 'es' ? 'es-ES' : 'en-GB',
     url: absoluta(url),
     mainEntityOfPage: { '@type': 'WebPage', '@id': absoluta(url) },
-    author: marca,
+    author: autora,
     publisher: marca,
   };
 }

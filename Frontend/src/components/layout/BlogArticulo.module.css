@@ -102,12 +102,29 @@
   text-align: justify;
 }
 
+/* Enlace dentro de un párrafo ([texto](url) en el admin) */
+.enlace {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ---------- Bloque "titulo" (subtítulo de sección) ---------- */
 .tituloSeccion {
   font-size: var(--text-titulo);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-tight);
   color: var(--color-tinta);
+}
+
+/* Subapartado (subtítulo con nivel 3): un escalón por debajo, del
+   tamaño del texto y en medium, con un poco de aire encima. */
+.tituloSubseccion {
+  font-size: var(--text-texto);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  color: var(--color-tinta);
+  margin-top: var(--spacing-2);
 }
 
 /* ---------- Bloque "cita" (voz propia, serif — igual que

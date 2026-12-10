@@ -6,8 +6,9 @@
    WordPress pero sencillo: una columna de bloques en el orden de la web.
      · Texto          uno o varios párrafos. Se respetan los saltos de
                       línea y los espacios; una línea en blanco empieza
-                      un párrafo nuevo.
-     · Subtítulo      el título de una sección.
+                      un párrafo nuevo. Enlaces: [texto](url).
+     · Subtítulo      el título de una sección, o un subapartado (h3)
+                      dentro de la anterior.
      · Foto           una foto con su pie (opcional) y su descripción
                       para Google (opcional).
      · Fotos en fila  de 2 a 4 fotos, una al lado de otra, con su pie.
@@ -105,6 +106,7 @@ function ContenidoBloque({ bloque, idioma, onChange }) {
         idioma={idioma}
         valor={bloque.texto}
         parrafos
+        ayuda="Para un enlace, escribe [texto](https://…) o [texto](/es/…)."
         filas={filasPara(bloque.texto[idioma])}
         onChange={(texto) => cambiar({ texto })}
       />
@@ -113,7 +115,17 @@ function ContenidoBloque({ bloque, idioma, onChange }) {
 
   if (bloque.tipo === 'subtitulo') {
     return (
-      <CampoTexto etiqueta="Subtítulo" idioma={idioma} valor={bloque.texto} largoRecomendado={80} onChange={(texto) => cambiar({ texto })} />
+      <div className={styles.campos}>
+        <CampoTexto etiqueta="Subtítulo" idioma={idioma} valor={bloque.texto} largoRecomendado={80} onChange={(texto) => cambiar({ texto })} />
+        <label className={styles.casilla}>
+          <input
+            type="checkbox"
+            checked={bloque.nivel === 3}
+            onChange={(evento) => cambiar({ nivel: evento.target.checked ? 3 : undefined })}
+          />
+          Subapartado (más pequeño, dentro de la sección anterior)
+        </label>
+      </div>
     );
   }
 

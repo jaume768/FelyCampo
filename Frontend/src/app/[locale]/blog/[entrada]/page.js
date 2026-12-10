@@ -77,6 +77,7 @@ export default async function Entrada({ params, searchParams }) {
             resumen: entrada.resumen[locale] || entrada.resumen.es,
             imagen: entrada.imagenCubierta,
             fecha: entrada.fecha,
+            actualizado: entrada.actualizado,
             url: ruta,
             locale,
           }),

@@ -8,8 +8,8 @@
       (HeroPagina con "imagenCubierta", título y fecha; data-navbar-hero
       para que el Navbar transparente se vuelva sólido al salir de él —
       ver "esHeroBlog" en app/[locale]/layout.js). El enlace de
-      "volver" va sobre el hero (solo icono). Sin categoría ni autor, a
-      propósito.
+      "volver" va sobre el hero (solo icono). Bajo el título, la autora
+      (siempre Fely Campo, a petición) y la fecha. Sin categorías.
    2) El cuerpo: una secuencia de bloques en el orden en que se escriben
       en el admin (/admin/blog). El texto siempre a --max-texto; las
       fotos, hasta --max-contenido, con su propio ancho sin recortar.
@@ -17,7 +17,8 @@
    ---------- Bloques ----------
    La forma exacta de cada uno está en src/datos/blog.js:
      texto      { tipo, texto: { es: [párrafos], en: [párrafos] } }
-     subtitulo  { tipo, texto: { es, en } }
+                con enlaces [texto](url) dentro (ver conEnlaces)
+     subtitulo  { tipo, texto: { es, en }, nivel }  (nivel 3 = h3; si no, h2)
      foto       { tipo, src, alt, pie: { es, en } }
      fotos      { tipo, fotos: [{ src, alt, pie }] }  (2 a 4 columnas)
      cita       { tipo, texto: { es, en }, autor: { es, en } }
@@ -28,7 +29,7 @@
      <BlogArticulo entrada={articulo} locale={locale} volverHref="/es/blog" volverTexto="Volver al blog" />
    ============================================================ */
 
-import { altFoto } from '@/lib/blog';
+import { altFoto, AUTORA_BLOG } from '@/lib/blog';
 import { parrafosEn, textoEn } from '@/lib/previa';
 import HeroPagina from './HeroPagina';
 import styles from './BlogArticulo.module.css';
@@ -58,18 +59,49 @@ function agruparEnSecciones(bloques) {
   return items;
 }
 
+// Enlaces dentro de un párrafo, escritos [texto](url) en el admin: url
+// completa (https://…, se abre en otra pestaña) o de la propia web (/es/…).
+const ENLACE = /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g;
+
+function conEnlaces(parrafo) {
+  const partes = [];
+  let desde = 0;
+  for (const coincidencia of parrafo.matchAll(ENLACE)) {
+    const [entero, texto, url] = coincidencia;
+    if (coincidencia.index > desde) partes.push(parrafo.slice(desde, coincidencia.index));
+    const externo = !url.startsWith('/');
+    partes.push(
+      <a
+        key={coincidencia.index}
+        href={url}
+        className={styles.enlace}
+        {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {texto}
+      </a>,
+    );
+    desde = coincidencia.index + entero.length;
+  }
+  if (desde === 0) return parrafo;
+  if (desde < parrafo.length) partes.push(parrafo.slice(desde));
+  return partes;
+}
+
 // Un bloque "texto" son uno o varios párrafos.
 function BloqueTexto({ bloque, locale }) {
   return parrafosEn(bloque.texto, locale).map((parrafo, indice) => (
     // eslint-disable-next-line react/no-array-index-key
-    <p key={indice} className={styles.parrafo}>{parrafo}</p>
+    <p key={indice} className={styles.parrafo}>{conEnlaces(parrafo)}</p>
   ));
 }
 
 // Un subtítulo o una cita todavía vacíos (vista previa del admin) no se pintan.
 function BloqueSubtitulo({ bloque, locale }) {
   const texto = textoEn(bloque.texto, locale);
-  return texto ? <h2 className={styles.tituloSeccion}>{texto}</h2> : null;
+  if (!texto) return null;
+  return bloque.nivel === 3
+    ? <h3 className={styles.tituloSubseccion}>{texto}</h3>
+    : <h2 className={styles.tituloSeccion}>{texto}</h2>;
 }
 
 function BloqueCita({ bloque, locale }) {
@@ -133,7 +165,7 @@ function BlogArticulo({ entrada, locale, volverHref, volverTexto }) {
         imagen={imagenCubierta}
         alt={textoEn(titulo, locale)}
         titulo={textoEn(titulo, locale)}
-        subtitulo={fechaLegible}
+        subtitulo={`${AUTORA_BLOG} · ${fechaLegible}`}
         extra={(
           <a href={volverHref} className={styles.volver} aria-label={volverTexto}>
             <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
