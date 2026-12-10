@@ -9,8 +9,10 @@
    la web), el borrador (usePrevia). Datos: lib/atelierEditorial.js.
    ============================================================ */
 
+import { Fragment } from 'react';
 import BarraPrevia from '@/components/layout/BarraPrevia';
 import BloqueSeccion from '@/components/layout/BloqueSeccion';
+import CtaCita from '@/components/layout/CtaCita';
 import HeroPagina from '@/components/layout/HeroPagina';
 import RunwayBackstage from '@/components/layout/RunwayBackstage';
 import usePrevia from '@/components/layout/usePrevia';
@@ -42,19 +44,31 @@ function FiestaContenido({
           <>
             {/* 1. Así trabajamos */}
             {datos.bloques.map((bloque, indice) => (
-              <BloqueSeccion
-                key={bloque.src}
-                imagen={bloque.src}
-                tipo={bloque.tipo}
-                titulo={textoEn(bloque.titulo, locale)}
-                texto={textoEn(bloque.texto, locale)}
-                invertido={indice % 2 === 1}
-              />
+              <Fragment key={bloque.id}>
+                <BloqueSeccion
+                  imagen={bloque.src}
+                  tipo={bloque.tipo}
+                  titulo={textoEn(bloque.titulo, locale)}
+                  texto={textoEn(bloque.texto, locale)}
+                  invertido={indice % 2 === 1}
+                />
+                <CtaCita
+                  texto={textoEn(bloque.cta?.texto, locale)}
+                  boton={textoEn(bloque.cta?.boton, locale)}
+                  href={`/${locale}/visita-fely-campo/cita`}
+                />
+              </Fragment>
             ))}
 
             <div className="contenedor">
               <RunwayBackstage imagenes={galeriaParaWeb(datos.backstage)} alt={alt} />
             </div>
+
+            <CtaCita
+              texto={textoEn(datos.ctaGaleria?.texto, locale)}
+              boton={textoEn(datos.ctaGaleria?.boton, locale)}
+              href={`/${locale}/visita-fely-campo/cita`}
+            />
           </>
         )}
         colecciones={colecciones}

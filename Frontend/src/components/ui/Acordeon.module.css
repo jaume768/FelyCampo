@@ -64,3 +64,13 @@
 .contenidoTexto > * + * {
   margin-top: var(--spacing-3);
 }
+
+/* Variante "grande" (ver Acordeon.jsx): secciones de página. */
+.grande .titulo,
+.grande .contenidoTexto {
+  font-size: var(--text-small); /* 13px */
+}
+
+.grande .cabecera {
+  padding-block: var(--spacing-4);
+}

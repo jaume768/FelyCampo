@@ -343,3 +343,44 @@ select.select,
   height: 1px;
   overflow: hidden;
 }
+
+/* Look elegido desde «Pedir cita para este look» (ver FormularioCita.jsx):
+   mismo resumen que .resumen de ModalSolicitudAtelier.module.css (foto
+   pequeña + nombre sobre --color-details), con el nombre enlazado a la
+   ficha del look. */
+.lookResumen {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+  background: var(--color-details);
+  text-align: left;
+}
+
+.lookImagen {
+  width: 56px;
+  height: auto;
+  aspect-ratio: 3 / 4.5;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--color-crema);
+}
+
+.lookInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.lookEtiqueta {
+  font-size: var(--text-caption);
+  color: var(--color-gris-500);
+}
+
+.lookNombre {
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-tinta);
+}

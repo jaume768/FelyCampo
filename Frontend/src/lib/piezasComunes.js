@@ -69,6 +69,9 @@ export function camposPiezasComunes(datos) {
       bloque: 'ateliersCita', nombre: 'el botón de las tarjetas de los ateliers', tipo: 'texto', valor: datos.ateliersCita.boton, requerido: true,
     },
     {
+      bloque: 'ateliersCita', nombre: 'el enlace a la ficha en las tarjetas de los ateliers', tipo: 'texto', valor: datos.ateliersCita.enlaceFicha, requerido: true,
+    },
+    {
       bloque: 'newsletter', nombre: 'la foto de la newsletter', tipo: 'medio', valor: datos.newsletter.imagen, requerido: true,
     },
     {

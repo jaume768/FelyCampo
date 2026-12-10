@@ -96,3 +96,11 @@
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: var(--spacing-5);
 }
+
+/* Grupo de campos separado del anterior (botón de cita de la Galería,
+   cada paso del Proceso) por una línea fina, el borde de las tarjetas. */
+.conLinea {
+  margin-top: var(--spacing-6);
+  padding-top: var(--spacing-5);
+  border-top: var(--border-thin) solid var(--color-gris-200);
+}

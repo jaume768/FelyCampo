@@ -8,13 +8,17 @@
    (usePrevia). Datos: lib/atelierEditorial.js.
    ============================================================ */
 
+import { Fragment } from 'react';
 import BarraPrevia from '@/components/layout/BarraPrevia';
 import BloqueSeccion from '@/components/layout/BloqueSeccion';
+import CtaCita from '@/components/layout/CtaCita';
 import HeroPagina from '@/components/layout/HeroPagina';
+import PreguntasFrecuentes from '@/components/layout/PreguntasFrecuentes';
+import ProcesoPasos from '@/components/layout/ProcesoPasos';
 import RunwayBackstage from '@/components/layout/RunwayBackstage';
 import RunwayDescripcion from '@/components/layout/RunwayDescripcion';
 import usePrevia from '@/components/layout/usePrevia';
-import { ID_PAGINA_NOVIAS, galeriaParaWeb } from '@/lib/atelierEditorial';
+import { ID_PAGINA_NOVIAS, galeriaParaWeb, preguntasEn } from '@/lib/atelierEditorial';
 import { parrafosEn, textoEn } from '@/lib/previa';
 import styles from './page.module.css';
 
@@ -37,20 +41,50 @@ function NoviasContenido({
         <RunwayDescripcion texto={parrafosEn(datos.descripcion, locale)} />
       </div>
 
+      {/* Cada bloque, con su botón de cita debajo si lo lleva (CtaCita). */}
       {datos.bloques.map((bloque, indice) => (
-        <BloqueSeccion
-          key={bloque.src}
-          imagen={bloque.src}
-          tipo={bloque.tipo}
-          titulo={textoEn(bloque.titulo, locale)}
-          texto={textoEn(bloque.texto, locale)}
-          invertido={indice % 2 === 1}
-        />
+        <Fragment key={bloque.id}>
+          <BloqueSeccion
+            imagen={bloque.src}
+            tipo={bloque.tipo}
+            titulo={textoEn(bloque.titulo, locale)}
+            texto={textoEn(bloque.texto, locale)}
+            invertido={indice % 2 === 1}
+          />
+          <CtaCita
+            texto={textoEn(bloque.cta?.texto, locale)}
+            boton={textoEn(bloque.cta?.boton, locale)}
+            href={`/${locale}/visita-fely-campo/cita`}
+          />
+        </Fragment>
       ))}
+
+      {datos.proceso && (
+        <ProcesoPasos
+          titulo={textoEn(datos.proceso.titulo, locale)}
+          pasos={datos.proceso.pasos.map((paso) => ({
+            titulo: textoEn(paso.titulo, locale),
+            texto: textoEn(paso.texto, locale),
+          }))}
+        />
+      )}
 
       <div className="contenedor">
         <RunwayBackstage imagenes={galeriaParaWeb(datos.backstage)} alt={alt} />
       </div>
+
+      <CtaCita
+        texto={textoEn(datos.ctaGaleria?.texto, locale)}
+        boton={textoEn(datos.ctaGaleria?.boton, locale)}
+        href={`/${locale}/visita-fely-campo/cita`}
+      />
+
+      {datos.preguntas && (
+        <PreguntasFrecuentes
+          titulo={textoEn(datos.preguntas.titulo, locale)}
+          lista={preguntasEn(datos.preguntas.lista, locale)}
+        />
+      )}
 
       {enPrevia && <BarraPrevia editor="/admin/colecciones/novia" />}
     </>

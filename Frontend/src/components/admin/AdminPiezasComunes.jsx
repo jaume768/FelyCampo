@@ -158,7 +158,12 @@ function AdminPiezasComunes() {
                 .
               </p>
               <div className={editorStyles.columnaTexto}>
-                {h.texto(['ateliersCita', 'boton'], { etiqueta: 'Botón de las tarjetas', largoRecomendado: 25 })}
+                {h.texto(['ateliersCita', 'boton'], {
+                  etiqueta: 'Botón de cita de las tarjetas', largoRecomendado: 25, ayuda: 'Se le añade la ciudad: «Pedir cita en» → «Pedir cita en Madrid». Abre el formulario de cita con ese atelier ya elegido.',
+                })}
+                {h.texto(['ateliersCita', 'enlaceFicha'], {
+                  etiqueta: 'Enlace a la ficha del atelier', largoRecomendado: 25, ayuda: 'El enlace pequeño bajo el botón, a la página de cada atelier.',
+                })}
               </div>
             </div>
           );

@@ -105,8 +105,12 @@
    "madrid": "/media/web/img/atelier/showroom-madrid/fely-campo-atelier-madrid-foto-2.webp",
    "oviedo": "",
    "boton": {
-    "es": "Conoce más",
-    "en": "Discover more"
+    "es": "Pedir cita en",
+    "en": "Book an appointment in"
+   },
+   "enlaceFicha": {
+    "es": "Conoce el atelier",
+    "en": "Discover the atelier"
    }
   },
   "newsletter": {
@@ -6645,6 +6649,16 @@
     "texto": {
      "es": "En nuestro atelier de novias, el punto de partida nunca es el patrón: es la mujer que llevará el vestido. Escuchamos quién es, cómo se mueve y qué quiere sentir el día de su boda. A partir de ahí, trabajamos el diseño, los tejidos y cada detalle para crear un vestido de novia a medida.",
      "en": "In the atelier the starting point is never the pattern: it is the bride. We listen to who she is, how she moves, what she wants to feel on her wedding day, and from there we build every piece, by hand and to her measure."
+    },
+    "cta": {
+     "texto": {
+      "es": "Cada vestido empieza escuchándote.",
+      "en": "Every dress begins by listening to you."
+     },
+     "boton": {
+      "es": "Cuéntanos tu historia",
+      "en": "Tell us your story"
+     }
     }
    },
    {
@@ -6673,7 +6687,106 @@
    "/media/web/img/collections/novia/novias-page/fely-campo-atelier-novias-vestido-novia-01.webp",
    "/media/web/img/collections/novia/novias-page/fely-campo-atelier-novias-vestido-novia-03.webp",
    "/media/web/img/collections/novia/novias-page/fely-campo-atelier-novias-vestido-novia-04.webp"
-  ]
+  ],
+  "proceso": {
+   "titulo": {
+    "es": "Cómo trabajamos",
+    "en": "How we work"
+   },
+   "pasos": [
+    {
+     "titulo": {
+      "es": "Cita en el atelier",
+      "en": "Appointment at the atelier"
+     },
+     "texto": {
+      "es": "Te escuchamos.",
+      "en": "We listen to you."
+     }
+    },
+    {
+     "titulo": {
+      "es": "Diseño",
+      "en": "Design"
+     },
+     "texto": {
+      "es": "Silueta, tejidos y detalles.",
+      "en": "Silhouette, fabrics and details."
+     }
+    },
+    {
+     "titulo": {
+      "es": "Pruebas",
+      "en": "Fittings"
+     },
+     "texto": {
+      "es": "Ajustamos a tu medida.",
+      "en": "We tailor it to your measurements."
+     }
+    },
+    {
+     "titulo": {
+      "es": "Entrega",
+      "en": "Delivery"
+     },
+     "texto": {
+      "es": "Tu vestido, listo para tu día.",
+      "en": "Your dress, ready for your day."
+     }
+    }
+   ]
+  },
+  "preguntas": {
+   "titulo": {
+    "es": "Preguntas frecuentes",
+    "en": "Frequently asked questions"
+   },
+   "lista": [
+    {
+     "id": "novias-pregunta-antelacion",
+     "pregunta": {
+      "es": "¿Con cuánta antelación debo pedir cita?",
+      "en": "How far in advance should I book an appointment?"
+     },
+     "respuesta": {
+      "es": "No hay un plazo único. Cada vestido se hace a medida y cada novia llega en un momento distinto, así que adaptamos el proceso a tu fecha: el diseño, los tejidos y las pruebas se organizan en torno a tu día. Escríbenos y lo planteamos contigo desde la primera cita.",
+      "en": "There is no single timeframe. Every dress is made to measure and every bride comes to us at a different moment, so we adapt the process to your date: the design, the fabrics and the fittings are planned around your day. Get in touch and we will work it out with you from the very first appointment."
+     }
+    },
+    {
+     "id": "novias-pregunta-pruebas",
+     "pregunta": {
+      "es": "¿Cuántas pruebas son necesarias?",
+      "en": "How many fittings are needed?"
+     },
+     "respuesta": {
+      "es": "",
+      "en": ""
+     }
+    },
+    {
+     "id": "novias-pregunta-acompanada",
+     "pregunta": {
+      "es": "¿Puedo ir acompañada a la cita?",
+      "en": "Can I bring someone to the appointment?"
+     },
+     "respuesta": {
+      "es": "",
+      "en": ""
+     }
+    }
+   ]
+  },
+  "ctaGaleria": {
+   "texto": {
+    "es": "¿Te imaginas el tuyo? Lo diseñamos contigo, desde cero.",
+    "en": "Can you picture yours? We design it with you, from scratch."
+   },
+   "boton": {
+    "es": "Reservar mi cita",
+    "en": "Book my appointment"
+   }
+  }
  },
  "editorial-fiesta": {
   "hero": {

@@ -26,9 +26,16 @@
   overflow: hidden;
 }
 
-.atelierCitaImagen {
+/* La foto (enlace a la ficha del atelier) llena todo el alto que queda. */
+.atelierCitaFoto {
   flex: 1;
   min-height: 0;
+  display: block;
+}
+
+.atelierCitaImagen {
+  display: block;
+  height: 100%;
   width: 100%;
   object-fit: cover;
 }
@@ -73,6 +80,22 @@
 .atelierCita .atelierCitaCta {
   flex-shrink: 0;
   text-transform: none;
+}
+
+/* Enlace secundario a la ficha del atelier: más discreto que el CTA —
+   texto pequeño en gris, subrayado fino como «Conoce más.» de
+   /visita-fely-campo (ver .conoceMas en su page.module.css). */
+.atelierCitaFicha {
+  font-size: var(--text-caption);
+  color: var(--color-gris-600);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: var(--spacing-1);
+  transition: color 0.25s var(--ease-marca);
+}
+
+.atelierCitaFicha:hover {
+  color: var(--color-tinta);
 }
 
 /* Mobile: carrusel horizontal a 80vh. Cada atelier ocupa 80vw para

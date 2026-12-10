@@ -24,6 +24,10 @@
    quitado a petición: en los looks de Atelier no hace falta guardar.
    "Contacta con nosotros" abre ModalSolicitudAtelier.jsx (talla +
    datos de contacto + comentario) en vez de navegar directamente.
+   "hrefCita" (opcional): debajo, «Este look, a tu medida.» + «Pedir cita
+   para este look» (enlace subrayado) al formulario de cita con el look ya
+   puesto. La consulta sigue siendo la acción principal: es como el
+   equipo sabe qué look interesa a quién.
    Uso:
      <InfoAtelier imagen="/img/aurora.jpg" nombre="Vestido Aurora"
        descripcion="..." colores={[...]} tallas={[...]} />
@@ -35,7 +39,9 @@ import { Boton, SelectorColor } from '../ui';
 import ModalSolicitudAtelier from './ModalSolicitudAtelier';
 import styles from './FichaProductoAtelier.module.css';
 
-function InfoAtelier({ imagen, nombre, sku, descripcion, colores = [], tallas = [] }) {
+function InfoAtelier({
+  imagen, nombre, sku, descripcion, colores = [], tallas = [], hrefCita,
+}) {
   const t = useTranslations('producto');
   const [color, setColor] = useState(null);
   const [avisoColor, setAvisoColor] = useState(false);
@@ -74,6 +80,15 @@ function InfoAtelier({ imagen, nombre, sku, descripcion, colores = [], tallas = 
           </Boton>
         </div>
         {avisoColor && <p className={styles.avisoColor}>{t('avisoColor')}</p>}
+
+        {/* Debajo del botón negro (la consulta, que sigue siendo la acción
+            principal): ir directa a pedir cita, con el look ya puesto. */}
+        {hrefCita && (
+          <div className={styles.citaLook}>
+            <p className={styles.citaLookTexto}>{t('citaLookTexto')}</p>
+            <Boton variante="texto" href={hrefCita}>{t('citaLookBoton')}</Boton>
+          </div>
+        )}
       </div>
 
       <ModalSolicitudAtelier

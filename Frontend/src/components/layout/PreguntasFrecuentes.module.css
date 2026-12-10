@@ -1,0 +1,37 @@
+/* ============================================================
+   PREGUNTAS FRECUENTES — Fely Campo (ver PreguntasFrecuentes.jsx)
+   Título y márgenes como ProcesoPasos/Testimonios; la lista, al ancho
+   de un texto legible (--max-texto), centrada.
+   ============================================================ */
+
+.preguntas {
+  padding-block: var(--spacing-8);
+  padding-inline: var(--padding-lateral-nav);
+}
+
+.titulo {
+  margin: 0 0 var(--spacing-6);
+  font-size: var(--text-h3);
+  font-weight: 400;
+  text-align: center;
+  color: var(--color-tinta);
+}
+
+.lista {
+  max-width: var(--max-texto);
+  margin-inline: auto;
+}
+
+.respuesta {
+  margin: 0;
+  white-space: pre-line;
+}
+
+@media (max-width: 767px) {
+  .preguntas {
+    padding-block: var(--spacing-6) var(--spacing-7);
+  }
+  .titulo {
+    margin-bottom: var(--spacing-4);
+  }
+}

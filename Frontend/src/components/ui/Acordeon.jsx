@@ -64,8 +64,11 @@ function FilaAcordeon({ titulo, children, abiertoPorDefecto = false }) {
   );
 }
 
-function Acordeon({ children }) {
-  return <div className={styles.lista}>{children}</div>;
+// "grande": preguntas y respuestas a --text-small (13px) en vez de
+// --text-caption (11px) — para secciones de página como las preguntas
+// frecuentes (PreguntasFrecuentes.jsx), no para fichas de producto.
+function Acordeon({ children, grande = false }) {
+  return <div className={`${styles.lista} ${grande ? styles.grande : ''}`}>{children}</div>;
 }
 
 export { FilaAcordeon };

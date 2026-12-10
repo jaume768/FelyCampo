@@ -16,6 +16,7 @@ import ProductosRecomendados from '@/components/layout/ProductosRecomendados';
 import { Acordeon, Boton } from '@/components/ui';
 import GaleriaProducto from './GaleriaProducto';
 import InfoAtelier from './InfoAtelier';
+import { slugify } from '@/lib/slugify';
 import styles from './FichaProductoAtelier.module.css';
 
 function FichaAtelierCuerpo({
@@ -42,6 +43,9 @@ function FichaAtelierCuerpo({
             descripcion={descripcion}
             colores={producto.colores}
             tallas={producto.tallas}
+            // «Pedir cita para este look»: el formulario de cita recibe el look
+            // (?look=<seccion>/<slug>, ver lib/lookCita.js).
+            hrefCita={`/${locale}/visita-fely-campo/cita?look=${seccion}/${slugify(producto.nombre)}`}
           />
 
           <Acordeon>{textos.acordeon}</Acordeon>

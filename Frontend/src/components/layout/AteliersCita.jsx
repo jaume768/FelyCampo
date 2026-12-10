@@ -1,11 +1,14 @@
 // AteliersCita.jsx
 //
 // Tres columnas pegadas (Salamanca, Madrid, Oviedo) justo encima de la
-// banda PedirCita (que va pegada al footer): cada una con la foto de su atelier, velo oscuro en
-// degradado y el rótulo "Atelier {ciudad} & Showroom" arriba con
-// "Conoce más" abajo. Toda la pieza es un único <a> a la ficha de su
-// atelier (Boton sin href = <span>). Lo pinta [locale]/layout.js solo
-// donde hay intención de visitar un atelier (ver conAteliersCitaEn).
+// banda PedirCita (que va pegada al footer): cada una con la foto de su
+// atelier y debajo el rótulo "Atelier {ciudad} & Showroom", el CTA
+// principal «Pedir cita en {ciudad}» (al formulario de cita con ese
+// atelier ya elegido, ?ubicacion=<id>, ver visita-fely-campo/cita) y un
+// enlace secundario «Conoce el atelier» a su ficha. La foto también
+// lleva a la ficha (fuera del orden de tabulación: el enlace de texto ya
+// lo cubre). Lo pinta [locale]/layout.js solo donde hay intención de
+// visitar un atelier (ver conAteliersCitaEn).
 
 import { getLocale } from 'next-intl/server';
 import { obtenerPiezasComunes } from '@/lib/piezasComunes';
@@ -29,28 +32,39 @@ const ATELIERES_CITA = () => ['salamanca', 'madrid', 'oviedo'].map((id) => ({
 // CSS) — en /atelier, para separar la sección de las fotos de arriba.
 export default async function AteliersCita({ separado = false }) {
   const locale = await getLocale();
+  const { ateliersCita } = obtenerPiezasComunes();
 
   return (
     <section className={`${styles.ateliersCita} ${separado ? styles.separado : ''}`}>
-      {ATELIERES_CITA().map(({ id, imagen }) => (
-        <EnVista
-          key={id}
-          as="a"
-          href={`/${locale}/atelier-fiesta/${id}`}
-          className={styles.atelierCita}
-        >
-          <img {...atributosImagen(imagen, { sizes: '(max-width: 768px) 100vw, 33vw' })} alt="" className={styles.atelierCitaImagen} />
-          <div className={styles.atelierCitaContenido}>
-            <p className={styles.atelierCitaTitulo}>
-              Atelier {textoEn(obtenerSede(id).nombreCiudad, locale)}
-              {/* Salto solo en mobile — en escritorio el título va en una línea (ver .saltoMovil). */}
-              {' '}<br className={styles.saltoMovil} />
-              &amp; Showroom
-            </p>
-            <Boton variante="texto" className={styles.atelierCitaCta}>{textoEn(obtenerPiezasComunes().ateliersCita.boton, locale)}</Boton>
-          </div>
-        </EnVista>
-      ))}
+      {ATELIERES_CITA().map(({ id, imagen }) => {
+        const ciudad = textoEn(obtenerSede(id).nombreCiudad, locale);
+        const ficha = `/${locale}/atelier-fiesta/${id}`;
+        return (
+          <EnVista key={id} className={styles.atelierCita}>
+            <a href={ficha} className={styles.atelierCitaFoto} tabIndex={-1} aria-hidden="true">
+              <img {...atributosImagen(imagen, { sizes: '(max-width: 768px) 100vw, 33vw' })} alt="" className={styles.atelierCitaImagen} />
+            </a>
+            <div className={styles.atelierCitaContenido}>
+              <p className={styles.atelierCitaTitulo}>
+                Atelier {ciudad}
+                {/* Salto solo en mobile — en escritorio el título va en una línea (ver .saltoMovil). */}
+                {' '}<br className={styles.saltoMovil} />
+                &amp; Showroom
+              </p>
+              <Boton
+                variante="texto"
+                href={`/${locale}/visita-fely-campo/cita?ubicacion=${id}`}
+                className={styles.atelierCitaCta}
+              >
+                {`${textoEn(ateliersCita.boton, locale)} ${ciudad}`}
+              </Boton>
+              <a href={ficha} className={styles.atelierCitaFicha}>
+                {textoEn(ateliersCita.enlaceFicha, locale)}
+              </a>
+            </div>
+          </EnVista>
+        );
+      })}
     </section>
   );
 }

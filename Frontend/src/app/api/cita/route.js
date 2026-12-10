@@ -9,8 +9,14 @@
 // (no se registra la conversión) — ver el detalle al final de POST.
 // Envío y variables de entorno: ver lib/emailFormularios.js
 // (compartido con /api/consulta-vestido).
+// "look" (opcional, ?look= de «Pedir cita para este look»): se vuelve a
+// resolver aquí contra el catálogo (lib/lookCita.js) — el equipo recibe el
+// nombre y el enlace a la ficha, y va también en el asunto.
 
 import { ATELIERES_CITA, TIPOS_CITA } from '@/lib/citaAtelier';
+import { lookParaCita } from '@/lib/lookCita';
+import { cargarContenido } from '@/lib/contenidoServidor';
+import { SITE_URL } from '@/lib/seo';
 import {
   EMAIL_VALIDO, destinatariosEquipo, enviarEmail, escapar, tabla, texto,
 } from '@/lib/emailFormularios';
@@ -39,7 +45,7 @@ const TEXTOS_CLIENTA = {
     cuerpo: (tipo, atelier) => `Gracias por pedir tu cita${tipo ? ` de ${tipo === 'novia' ? 'novia' : 'invitada'}` : ''} en Fely Campo ${atelier}. Nuestro equipo te escribirá en breve para concretar el día y la hora.`,
     resumen: 'Estos son los datos que nos has enviado:',
     firma: 'Un abrazo,<br>El equipo de Fely Campo',
-    etiquetas: { tipo: 'Tipo de cita', atelier: 'Atelier', fecha: 'Fecha del evento', telefono: 'Teléfono', mensaje: 'Mensaje' },
+    etiquetas: { look: 'Look', tipo: 'Tipo de cita', atelier: 'Atelier', fecha: 'Fecha del evento', telefono: 'Teléfono', mensaje: 'Mensaje' },
     tipos: { novia: 'Novia', invitada: 'Invitada' },
   },
   en: {
@@ -48,10 +54,24 @@ const TEXTOS_CLIENTA = {
     cuerpo: (tipo, atelier) => `Thank you for requesting ${tipo ? `a ${tipo === 'novia' ? 'bridal' : 'guest'} appointment` : 'an appointment'} at Fely Campo ${atelier}. Our team will be in touch shortly to arrange the day and time.`,
     resumen: 'These are the details you sent us:',
     firma: 'Warm regards,<br>The Fely Campo team',
-    etiquetas: { tipo: 'Appointment type', atelier: 'Atelier', fecha: 'Event date', telefono: 'Phone', mensaje: 'Message' },
+    etiquetas: { look: 'Look', tipo: 'Appointment type', atelier: 'Atelier', fecha: 'Event date', telefono: 'Phone', mensaje: 'Message' },
     tipos: { novia: 'Bride', invitada: 'Guest' },
   },
 };
+
+// El look se busca en el catálogo publicado, que está en la base de datos:
+// hace falta cargar el contenido antes. Si la API no responde, la cita se
+// envía igual, sin el look (mejor eso que perder la solicitud).
+async function lookDeLaCita(valor) {
+  const look = texto(valor, 160);
+  if (!look) return null;
+  try {
+    await cargarContenido();
+    return lookParaCita(look);
+  } catch {
+    return null;
+  }
+}
 
 export async function POST(request) {
   let datos;
@@ -75,6 +95,8 @@ export async function POST(request) {
     email: texto(datos.email, 160),
     telefono: texto(datos.telefono, 40),
     mensaje: texto(datos.mensaje, 2000),
+    // null si no llega o no es un look publicado.
+    look: await lookDeLaCita(datos.look),
   };
 
   const valido = solicitud.atelier && fechaValida(solicitud.fechaEvento)
@@ -88,7 +110,12 @@ export async function POST(request) {
     nombre: solicitud.nombre,
     email: solicitud.email,
     telefono: solicitud.telefono,
-    mensaje: solicitud.mensaje,
+    // La bandeja del panel no tiene campo de look: va delante del mensaje.
+    mensaje: solicitud.look
+      ? `Look: ${solicitud.look.nombre} (${SITE_URL}/es${solicitud.look.ruta})${solicitud.mensaje ? `
+
+${solicitud.mensaje}` : ''}`
+      : solicitud.mensaje,
     idioma: locale,
     acepta_legal: true,
     tipo: solicitud.tipo || '',
@@ -99,6 +126,7 @@ export async function POST(request) {
 
   const t = TEXTOS_CLIENTA[locale];
   const filasResumen = [
+    ...(solicitud.look ? [[t.etiquetas.look, solicitud.look.nombre]] : []),
     ...(solicitud.tipo ? [[t.etiquetas.tipo, t.tipos[solicitud.tipo]]] : []),
     [t.etiquetas.atelier, solicitud.atelier],
     [t.etiquetas.fecha, fechaLegible(solicitud.fechaEvento, locale)],
@@ -120,9 +148,10 @@ export async function POST(request) {
   const emailEquipo = {
     to: destinatariosEquipo(),
     reply_to: solicitud.email,
-    subject: `Nueva cita ${tipoEs ? `${tipoEs} ` : ''}${solicitud.atelier} — ${solicitud.nombre} (evento ${fechaLegible(solicitud.fechaEvento, 'es')})`,
+    subject: `Nueva cita ${tipoEs ? `${tipoEs} ` : ''}${solicitud.atelier}${solicitud.look ? ` — ${solicitud.look.nombre}` : ''} — ${solicitud.nombre} (evento ${fechaLegible(solicitud.fechaEvento, 'es')})`,
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111;line-height:1.6">
 <p>Nueva solicitud de cita desde felycampo.com. Responde a este email para escribir directamente a la clienta.</p>${tabla([
+      ...(solicitud.look ? [['Look', `${solicitud.look.nombre} — ${SITE_URL}/es${solicitud.look.ruta}`]] : []),
       ...(tipoEs ? [['Tipo', tipoEs]] : []),
       ['Atelier', solicitud.atelier],
       ['Fecha del evento', fechaLegible(solicitud.fechaEvento, 'es')],

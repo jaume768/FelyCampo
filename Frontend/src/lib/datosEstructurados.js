@@ -133,3 +133,21 @@ export function migas(tramos) {
     })),
   };
 }
+
+// Preguntas frecuentes de una página (FAQPage): solo las que tienen
+// pregunta y respuesta, ya en el idioma de la página. null si no hay
+// ninguna (JsonLd ignora los null): Google penaliza marcar respuestas
+// vacías o de relleno.
+export function preguntasFrecuentes(lista = []) {
+  const validas = lista.filter((item) => item.pregunta?.trim() && item.respuesta?.trim());
+  if (validas.length === 0) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: validas.map((item) => ({
+      '@type': 'Question',
+      name: item.pregunta.trim(),
+      acceptedAnswer: { '@type': 'Answer', text: item.respuesta.trim() },
+    })),
+  };
+}

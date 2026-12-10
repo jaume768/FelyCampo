@@ -37,7 +37,9 @@
 
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { metadataPagina } from '@/lib/seo';
-import { obtenerEditorialNovias } from '@/lib/atelierEditorial';
+import { obtenerEditorialNovias, preguntasEn } from '@/lib/atelierEditorial';
+import { preguntasFrecuentes } from '@/lib/datosEstructurados';
+import { JsonLd } from '@/components/ui';
 import NoviasContenido from './NoviasContenido';
 import { cargarContenido } from '@/lib/contenidoServidor';
 // Cuadrícula de looks comentada a petición (ver arriba):
@@ -57,10 +59,16 @@ export default async function Pagina({ params }) {
   await cargarContenido();
   const t = await getTranslations();
 
+  const editorial = obtenerEditorialNovias();
+
   return (
     <section className="seccion">
+      {/* Datos estructurados: las preguntas frecuentes publicadas que
+          tienen respuesta en este idioma (FAQPage). Nunca las del
+          borrador de la vista previa. */}
+      <JsonLd datos={preguntasFrecuentes(preguntasEn(editorial.preguntas?.lista, locale))} />
       <NoviasContenido
-        publicado={obtenerEditorialNovias()}
+        publicado={editorial}
         locale={locale}
         titulo={[t('nav.links.atelier'), t('nav.submenus.atelier.novias')]}
         alt={t('nav.submenus.atelier.novias')}

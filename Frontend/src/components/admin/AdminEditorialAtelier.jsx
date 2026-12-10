@@ -13,7 +13,9 @@
    Datos y reglas: lib/atelierEditorial.js. Ver docs/ADMIN.md.
    ============================================================ */
 
-import { camposEditorial, esVideoEditorial, nuevoBloqueEditorial } from '@/lib/atelierEditorial';
+import {
+  camposEditorial, esVideoEditorial, nuevaPregunta, nuevoBloqueEditorial, opcionalesEditorial,
+} from '@/lib/atelierEditorial';
 import ControlesLista, { BotonAnadir } from './ControlesLista';
 import EditorPagina from './EditorPagina';
 import editorStyles from './EditorPagina.module.css';
@@ -47,11 +49,23 @@ function bloquesEditor(datos) {
     ...(datos.bloques.length === 0 ? [{
       id: 'sin-bloques', nombre: 'Bloques de foto y texto', resumen: 'Ninguno', descripcion: 'Fotos (o vídeos) con su título y su texto, en zigzag, bajo la introducción.', datos: (d) => d.bloques,
     }] : []),
+    ...(datos.proceso ? [{
+      id: 'proceso', nombre: 'Proceso', resumen: 'Los pasos numerados', descripcion: 'El título y los pasos numerados (01, 02…) que hay entre los bloques y la galería: cómo se trabaja con la novia.', datos: (d) => d.proceso,
+    }] : []),
     {
-      id: 'galeria', nombre: 'Galería', resumen: 'Fotos y vídeos del final', descripcion: 'Las fotos (y vídeos) que cierran la parte editorial, en este orden. Arrastra para cambiarlo.', datos: (d) => d.backstage,
+      id: 'galeria', nombre: 'Galería', resumen: 'Fotos y vídeos del final', descripcion: 'Las fotos (y vídeos) que cierran la parte editorial, en este orden. Arrastra para cambiarlo.', datos: (d) => [d.backstage, d.ctaGaleria],
     },
+    ...(datos.preguntas ? [{
+      id: 'preguntas',
+      nombre: 'Preguntas frecuentes',
+      resumen: `${datos.preguntas.lista.filter((p) => p.respuesta.es.trim()).length} de ${datos.preguntas.lista.length} con respuesta`,
+      descripcion: 'Al final de la página, en un desplegable. Solo salen (y solo las ve Google) las preguntas que tienen respuesta.',
+      datos: (d) => d.preguntas,
+    }] : []),
   ];
 }
+
+const PREGUNTA = { uno: 'una pregunta', este: 'esta pregunta' };
 
 function ElegirTipo({ valor, onChange }) {
   return (
@@ -85,6 +99,7 @@ function AdminEditorialAtelier({
       rutaWeb={rutaWeb}
       bloques={bloquesEditor}
       campos={camposEditorial}
+      opcionales={opcionalesEditorial}
       migas={migas}
       encabezado={pestanas}
     >
@@ -114,10 +129,71 @@ function AdminEditorialAtelier({
             </div>
           );
         }
+        if (bloque.id === 'proceso') {
+          return (
+            <>
+              <div className={editorStyles.columnaTexto}>
+                {h.texto(['proceso', 'titulo'], { etiqueta: 'Título', largoRecomendado: 30 })}
+              </div>
+              {h.borrador.proceso.pasos.map((_, indice) => (
+                // eslint-disable-next-line react/no-array-index-key
+                <div key={indice} className={`${editorStyles.dosColumnas} ${styles.conLinea}`}>
+                  {h.texto(['proceso', 'pasos', indice, 'titulo'], { etiqueta: `Paso ${String(indice + 1).padStart(2, '0')}: nombre`, largoRecomendado: 25 })}
+                  {h.texto(['proceso', 'pasos', indice, 'texto'], { etiqueta: `Paso ${String(indice + 1).padStart(2, '0')}: frase`, largoRecomendado: 50 })}
+                </div>
+              ))}
+            </>
+          );
+        }
+        if (bloque.id === 'preguntas') {
+          const lista = h.borrador.preguntas.lista;
+          return (
+            <>
+              <div className={editorStyles.columnaTexto}>
+                {h.texto(['preguntas', 'titulo'], { etiqueta: 'Título', largoRecomendado: 30 })}
+              </div>
+              {lista.map((pregunta, indice) => (
+                <div key={pregunta.id} className={styles.conLinea}>
+                  <div className={editorStyles.dosColumnas}>
+                    {h.texto(['preguntas', 'lista', indice, 'pregunta'], { etiqueta: `Pregunta ${indice + 1}`, largoRecomendado: 70 })}
+                    {h.texto(['preguntas', 'lista', indice, 'respuesta'], {
+                      etiqueta: `Respuesta ${indice + 1}`, multilinea: true, filas: 4, opcional: true, ayuda: 'Sin respuesta, la pregunta no sale en la web.',
+                    })}
+                  </div>
+                  <ControlesLista
+                    h={h}
+                    ruta={['preguntas', 'lista']}
+                    indice={indice}
+                    crear={nuevaPregunta}
+                    elemento={PREGUNTA}
+                    nombre={pregunta.pregunta.es || `la pregunta ${indice + 1}`}
+                  />
+                </div>
+              ))}
+              {lista.length === 0 && (
+                <div className={styles.conLinea}>
+                  <BotonAnadir h={h} ruta={['preguntas', 'lista']} crear={nuevaPregunta} posicion={0}>Añadir una pregunta</BotonAnadir>
+                </div>
+              )}
+            </>
+          );
+        }
         if (bloque.id === 'galeria') {
-          return h.galeria(['backstage'], {
-            permitirVideo: true, esVideo: esVideoEditorial, columnas: 4, textoAnadir: 'Añadir fotos o vídeos',
-          });
+          return (
+            <>
+              {h.galeria(['backstage'], {
+                permitirVideo: true, esVideo: esVideoEditorial, columnas: 4, textoAnadir: 'Añadir fotos o vídeos',
+              })}
+              <div className={`${editorStyles.dosColumnas} ${styles.conLinea}`}>
+                {h.texto(['ctaGaleria', 'texto'], {
+                  etiqueta: 'Botón de cita: frase', largoRecomendado: 60, opcional: true, ayuda: 'Sale centrada debajo de la galería, encima del botón.',
+                })}
+                {h.texto(['ctaGaleria', 'boton'], {
+                  etiqueta: 'Botón de cita: texto del botón', largoRecomendado: 30, opcional: true, ayuda: 'Lleva al formulario de cita. Vacío = sin botón.',
+                })}
+              </div>
+            </>
+          );
         }
         if (bloque.id === 'sin-bloques') {
           return <BotonAnadir h={h} ruta={['bloques']} crear={nuevoBloqueEditorial} posicion={0}>Añadir un bloque</BotonAnadir>;
@@ -151,6 +227,12 @@ function AdminEditorialAtelier({
             <div className={`${editorStyles.fichaCampos} ${styles.columnaTextos}`}>
               {h.texto(ruta('titulo'), { etiqueta: 'Título', largoRecomendado: 40 })}
               {h.texto(ruta('texto'), { etiqueta: 'Texto', multilinea: true, filas: 6 })}
+              {h.texto(ruta('cta', 'texto'), {
+                etiqueta: 'Botón de cita: frase', largoRecomendado: 60, opcional: true, ayuda: 'Sale centrada debajo del bloque, encima del botón.',
+              })}
+              {h.texto(ruta('cta', 'boton'), {
+                etiqueta: 'Botón de cita: texto del botón', largoRecomendado: 30, opcional: true, ayuda: 'Lleva al formulario de cita. Vacío = sin botón.',
+              })}
             </div>
           </div>
           <ControlesLista
