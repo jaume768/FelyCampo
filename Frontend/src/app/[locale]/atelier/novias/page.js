@@ -38,6 +38,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { metadataPagina } from '@/lib/seo';
 import { obtenerEditorialNovias, preguntasEn } from '@/lib/atelierEditorial';
+import { portadasClientas } from '@/lib/vosotras';
 import { preguntasFrecuentes } from '@/lib/datosEstructurados';
 import { JsonLd } from '@/components/ui';
 import NoviasContenido from './NoviasContenido';
@@ -72,6 +73,12 @@ export default async function Pagina({ params }) {
         locale={locale}
         titulo={[t('nav.links.atelier'), t('nav.submenus.atelier.novias')]}
         alt={t('nav.submenus.atelier.novias')}
+        clientas={{
+          titulo: t('producto.clientasTitulo'),
+          verTodas: t('producto.clientasVerTodas'),
+          alt: t('producto.clientasAltNovias'),
+          portadas: portadasClientas('novias'),
+        }}
       />
 
       {/* Comentado a petición — sin cuadrícula de looks por el momento.

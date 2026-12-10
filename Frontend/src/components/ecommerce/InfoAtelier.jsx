@@ -28,6 +28,9 @@
    para este look» (enlace subrayado) al formulario de cita con el look ya
    puesto. La consulta sigue siendo la acción principal: es como el
    equipo sabe qué look interesa a quién.
+   "rutaLook" (opcional): debajo, «¿Tienes un evento cerca? Escríbenos.» +
+   «Hablar por WhatsApp», con el look (nombre + dirección) ya escrito en
+   el mensaje.
    Uso:
      <InfoAtelier imagen="/img/aurora.jpg" nombre="Vestido Aurora"
        descripcion="..." colores={[...]} tallas={[...]} />
@@ -36,11 +39,16 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Boton, SelectorColor } from '../ui';
+import { enlaceWhatsapp, obtenerContacto } from '@/lib/contacto';
 import ModalSolicitudAtelier from './ModalSolicitudAtelier';
+
+// Dirección pública de la web para el mensaje de WhatsApp (la misma que
+// SITE_URL en lib/seo.js, sin importarlo aquí: es un componente cliente).
+const URL_WEB = (process.env.NEXT_PUBLIC_SITE_URL || 'https://felycampo.com').replace(/\/$/, '');
 import styles from './FichaProductoAtelier.module.css';
 
 function InfoAtelier({
-  imagen, nombre, sku, descripcion, colores = [], tallas = [], hrefCita,
+  imagen, nombre, sku, descripcion, colores = [], tallas = [], hrefCita, rutaLook,
 }) {
   const t = useTranslations('producto');
   const [color, setColor] = useState(null);
@@ -87,6 +95,22 @@ function InfoAtelier({
           <div className={styles.citaLook}>
             <p className={styles.citaLookTexto}>{t('citaLookTexto')}</p>
             <Boton variante="texto" href={hrefCita}>{t('citaLookBoton')}</Boton>
+          </div>
+        )}
+
+        {/* WhatsApp para quien tiene prisa: el mensaje ya lleva el look
+            (nombre + dirección), así el equipo sabe desde el primer mensaje
+            qué look le interesa. Número: lib/contacto.js (admin). */}
+        {rutaLook && (
+          <div className={styles.citaLook}>
+            <p className={styles.citaLookTexto}>{t('whatsappLookTexto')}</p>
+            <Boton
+              variante="texto"
+              href={enlaceWhatsapp(obtenerContacto().whatsapp, t('whatsappLookMensaje', { look: nombre, url: `${URL_WEB}${rutaLook}` }))}
+              nuevaPestana
+            >
+              {t('whatsappLookBoton')}
+            </Boton>
           </div>
         )}
       </div>

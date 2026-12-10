@@ -28,6 +28,14 @@ export function looksVisibles(datos, pestana) {
   return datos[pestana].filter((look) => look.publicado && look.fotos.length > 0);
 }
 
+// Fotos de portada de los looks publicados de una pestaña (la tira de
+// clientas, ClientasVosotras.jsx). Se calcula en el servidor y se pasa
+// hecha: la tira también se pinta en componentes de cliente (Novias, la
+// vista previa del panel), donde el documento «vosotras» no está cargado.
+export function portadasClientas(pestana) {
+  return looksVisibles(obtenerVosotras(), pestana).map((look) => look.fotos[0]);
+}
+
 // La reseña entera de un look (la que se lee junto a sus fotos), si la tiene.
 export function resenaDeLook(datos, lookId) {
   const resena = datos.resenas.find((r) => r.publicado && r.look === lookId && r.texto.some((p) => p.trim()));

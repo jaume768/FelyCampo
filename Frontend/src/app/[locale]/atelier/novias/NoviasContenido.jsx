@@ -11,6 +11,7 @@
 import { Fragment } from 'react';
 import BarraPrevia from '@/components/layout/BarraPrevia';
 import BloqueSeccion from '@/components/layout/BloqueSeccion';
+import ClientasVosotras from '@/components/layout/ClientasVosotras';
 import CtaCita from '@/components/layout/CtaCita';
 import HeroPagina from '@/components/layout/HeroPagina';
 import PreguntasFrecuentes from '@/components/layout/PreguntasFrecuentes';
@@ -24,7 +25,7 @@ import styles from './page.module.css';
 
 // "titulo": [Atelier, Novias] (fijo, de messages). "alt": nombre de la sección.
 function NoviasContenido({
-  publicado, locale, titulo, alt,
+  publicado, locale, titulo, alt, clientas,
 }) {
   const { datos, enPrevia } = usePrevia(ID_PAGINA_NOVIAS, publicado);
 
@@ -67,6 +68,13 @@ function NoviasContenido({
             texto: textoEn(paso.texto, locale),
           }))}
         />
+      )}
+
+      {/* Novias reales (Vosotras › Novias), antes de la galería. */}
+      {clientas && (
+        <div className="contenedor">
+          <ClientasVosotras categoria="novias" portadas={clientas.portadas} semilla="atelier-novias" locale={locale} textos={clientas} />
+        </div>
       )}
 
       <div className="contenedor">

@@ -45,6 +45,7 @@ import { slugify } from '@/lib/slugify';
 import { buscarProductoFiesta } from '@/lib/catalogoFiesta';
 import { buscarProductoNovia } from '@/lib/catalogoNovias';
 import { sinNumeroColeccion } from '@/lib/nombreColeccion';
+import { portadasClientas } from '@/lib/vosotras';
 
 const CATALOGOS_REALES = { fiesta: fiestaProductos, novias: noviaProductos };
 
@@ -66,6 +67,15 @@ export async function textosFichaAtelier(locale) {
       </>
     ),
     seguirExplorando: tProducto('seguirExplorandoAtelier'),
+    // Tira de clientas de Vosotras (ClientasVosotras.jsx).
+    clientas: {
+      titulo: tProducto('clientasTitulo'),
+      verTodas: tProducto('clientasVerTodas'),
+      alt: { fiesta: tProducto('clientasAltInvitadas'), novias: tProducto('clientasAltNovias') },
+      // Calculadas aquí, en el servidor: la vista previa del panel pinta la
+      // ficha en el navegador, sin el documento «vosotras».
+      portadas: { invitadas: portadasClientas('invitadas'), novias: portadasClientas('novias') },
+    },
   };
 }
 

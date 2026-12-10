@@ -12,6 +12,7 @@
      { acordeon: <FilaAcordeon>…</FilaAcordeon>, seguirExplorando }.
    ============================================================ */
 
+import ClientasVosotras from '@/components/layout/ClientasVosotras';
 import ProductosRecomendados from '@/components/layout/ProductosRecomendados';
 import { Acordeon, Boton } from '@/components/ui';
 import GaleriaProducto from './GaleriaProducto';
@@ -46,6 +47,10 @@ function FichaAtelierCuerpo({
             // «Pedir cita para este look»: el formulario de cita recibe el look
             // (?look=<seccion>/<slug>, ver lib/lookCita.js).
             hrefCita={`/${locale}/visita-fely-campo/cita?look=${seccion}/${slugify(producto.nombre)}`}
+            // WhatsApp con el look ya escrito en el mensaje (nombre + dirección).
+            // Solo Fiesta: en Novias, sin más WhatsApp que el flotante (la cita
+            // es la única acción, y «¿Tienes un evento cerca?» no aplica).
+            rutaLook={seccion === 'fiesta' ? `/${locale}/atelier/${seccion}/${slugify(producto.nombre)}` : undefined}
           />
 
           <Acordeon>{textos.acordeon}</Acordeon>
@@ -59,6 +64,18 @@ function FichaAtelierCuerpo({
             productos={relacionados}
             hrefBase={`atelier/${seccion}`}
             ocultarPrecio
+          />
+        )}
+
+        {/* Fotos de clientas reales (Vosotras): Fiesta → invitadas, Novias →
+            novias; mezcla distinta en cada look. */}
+        {textos.clientas && (
+          <ClientasVosotras
+            categoria={seccion === 'novias' ? 'novias' : 'invitadas'}
+            portadas={textos.clientas.portadas[seccion === 'novias' ? 'novias' : 'invitadas']}
+            semilla={slugify(producto.nombre)}
+            locale={locale}
+            textos={{ ...textos.clientas, alt: textos.clientas.alt[seccion] || textos.clientas.alt.fiesta }}
           />
         )}
 

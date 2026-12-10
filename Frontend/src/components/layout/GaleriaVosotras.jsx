@@ -148,6 +148,14 @@ function GaleriaVosotras({
   const ruedaEnCooldownRef = useRef(false);
 
   const [categoria, setCategoria] = useState('invitadas');
+  // ?categoria=novias|invitadas: abre directamente esa pestaña (enlaces de
+  // la tira de clientas de las fichas de look y de /atelier/novias, ver
+  // ClientasVosotras.jsx). Se lee de window.location en un efecto, igual
+  // que el formulario de cita, para no obligar a envolver en <Suspense>.
+  useEffect(() => {
+    const pedida = new URLSearchParams(window.location.search).get('categoria');
+    if (pedida === 'novias' || pedida === 'invitadas') setCategoria(pedida);
+  }, []);
   const [abierta, setAbierta] = useState(false);
   const [indiceLook, setIndiceLook] = useState(0);
   const [indiceFoto, setIndiceFoto] = useState(0);
